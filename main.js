@@ -222,3 +222,33 @@
     observer.observe(section);
   });
 })();
+
+// ------------------------------------------------------------
+// 6) PDF VIEWER — "View PDF" button shows the report inside the
+// page (loaded on first click); click again to hide it.
+// "Download PDF" is a normal download link.
+// ------------------------------------------------------------
+(function () {
+  document.querySelectorAll('.pdf-view-btn').forEach(function (btn) {
+    var wrap = btn.closest('.pdf-viewer').querySelector('.pdf-frame-wrap');
+    if (!wrap) return;
+    btn.addEventListener('click', function () {
+      var pdf = btn.getAttribute('data-pdf');
+      if (!wrap.firstChild) {
+        var obj = document.createElement('object');
+        obj.className = 'pdf-frame';
+        obj.type = 'application/pdf';
+        obj.data = pdf + '#view=FitH';
+        obj.setAttribute('aria-label', 'Seminar activity report PDF');
+        obj.innerHTML = '<p class="pdf-fallback">Your browser can\'t display the PDF here. ' +
+          '<a href="' + pdf + '" target="_blank" rel="noopener">Open it in a new tab</a> or ' +
+          '<a href="' + pdf + '" download>download it</a>.</p>';
+        wrap.appendChild(obj);
+      }
+      var show = wrap.hasAttribute('hidden');
+      if (show) { wrap.removeAttribute('hidden'); } else { wrap.setAttribute('hidden', ''); }
+      btn.textContent = show ? 'Hide PDF' : 'View PDF';
+      btn.setAttribute('aria-expanded', show ? 'true' : 'false');
+    });
+  });
+})();
